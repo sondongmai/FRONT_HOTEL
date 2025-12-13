@@ -168,9 +168,6 @@ export async function registerUser(registration) {
     const response = await api.post("/auth/register-user", registration);
     return response.data;
   } catch (error) {
-    // AXIOS TỰ ĐỘNG NÉM LỖI 4XX/5XX.
-    // RẤT QUAN TRỌNG: Chỉ cần ném lại đối tượng lỗi gốc.
-    // KHÔNG tạo 'new Error' vì nó làm mất thuộc tính error.response cần thiết.
     throw error;
   }
 }

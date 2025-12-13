@@ -1,29 +1,48 @@
 import React, { useState } from "react";
-import { registerUser } from "../utils/ApiFunctions";
 import { Link } from "react-router-dom";
+import { registerUser } from "../utils/ApiFunctions";
 
-// Định nghĩa các style cơ bản để form trông đẹp hơn
+/* ================== STYLE ================== */
+
 const formStyle = {
   maxWidth: "500px",
   margin: "0 auto",
-  padding: "20px",
+  padding: "24px",
   borderRadius: "10px",
-  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.1)",
-  backgroundColor: "#fff",
-};
-
-const inputGroupStyle = {
-  marginBottom: "20px",
+  backgroundColor: "#ffffff",
+  boxShadow: "0 8px 24px rgba(0,0,0,0.1)",
 };
 
 const labelStyle = {
-  fontWeight: "bold",
-  marginBottom: "8px",
+  fontWeight: "600",
+  marginBottom: "6px",
   display: "block",
 };
 
+const inputGroupStyle = {
+  marginBottom: "16px",
+};
+
+const primaryButtonStyle = {
+  backgroundColor: "#A14C6E", // 🔥 MÀU Y HỆT HÌNH
+  border: "none",
+  color: "#fff",
+  fontWeight: "600",
+  padding: "10px 30px",
+  borderRadius: "6px",
+  transition: "all 0.25s ease",
+};
+
+const linkStyle = {
+  color: "#A14C6E",
+  fontWeight: "600",
+  textDecoration: "none",
+};
+
+/* ================== COMPONENT ================== */
+
 const Registration = () => {
-  const [registration, setRegistration] = useState({
+  const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     email: "",
@@ -31,187 +50,143 @@ const Registration = () => {
   });
 
   const [message, setMessage] = useState({ type: "", text: "" });
-  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleInputChange = (e) => {
-    setMessage({ type: "", text: "" }); // Xóa thông báo khi người dùng gõ
-    setRegistration({ ...registration, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    setMessage({ type: "", text: "" });
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleRegistration = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage({ type: "", text: "" });
 
-    // Client-side validation
-    if (registration.password.length < 6) {
+    if (form.password.length < 6) {
       setMessage({
         type: "danger",
-        text: "⚠️ Password must be at least 6 characters long.",
+        text: "⚠️ Password must be at least 6 characters.",
       });
       return;
     }
 
-    setIsLoading(true);
+    setLoading(true);
 
     try {
-      await registerUser(registration);
+      await registerUser(form);
 
-      // Success
       setMessage({
         type: "success",
-        text: "🎉 Registration successful! You can now log in.",
+        text: "🎉 Registration successful! Please login.",
       });
-      setRegistration({ firstName: "", lastName: "", email: "", password: "" });
-    } catch (error) {
-      if (error.response) {
-        const status = error.response.status;
 
-        // --- XỬ LÝ LỖI 409 CỰC KỲ THÂN THIỆN ---
-        if (status === 409) {
-          setMessage({
-            type: "warning",
-            text: (
-              <>
-                ⚠️ **Email Already Registered.** The email **
-                {registration.email}** is already in use. Please check the email
-                or{" "}
-                <Link to="/login" className="alert-link">
-                  Login here
-                </Link>
-                .
-              </>
-            ),
-          });
-        } else if (status >= 400 && status < 500) {
-          // Xử lý các lỗi Client 4xx khác (ví dụ 400 Bad Request)
-          const serverMessage =
-            error.response.data || "Invalid registration details.";
-          setMessage({
-            type: "danger",
-            text: `❌ ${serverMessage}`,
-          });
-        } else {
-          // Xử lý Lỗi Server 5xx
-          setMessage({
-            type: "danger",
-            text: "❌ A critical server error occurred. Please try again later.",
-          });
-        }
+      setForm({
+        firstName: "",
+        lastName: "",
+        email: "",
+        password: "",
+      });
+    } catch (err) {
+      if (err.response?.status === 409) {
+        setMessage({
+          type: "warning",
+          text: (
+            <>
+              ⚠️ Email already exists.{" "}
+              <Link to="/login" style={linkStyle}>
+                Login here
+              </Link>
+            </>
+          ),
+        });
       } else {
-        // Xử lý Lỗi Mạng (Không nhận được phản hồi)
         setMessage({
           type: "danger",
-          text: "❌ Cannot connect to the server. Please check your network connection.",
+          text: "❌ Registration failed. Please try again.",
         });
       }
     } finally {
-      setIsLoading(false);
-      // Xóa thông báo trừ khi đó là lỗi 409/Warning (để người dùng dễ dàng Login)
-      if (message.type !== "warning") {
-        setTimeout(() => setMessage({ type: "", text: "" }), 7000);
-      }
+      setLoading(false);
     }
   };
 
   return (
     <section className="container mt-5 mb-5">
       <div style={formStyle}>
-        {/* ALERT MESSAGE DISPLAY */}
         {message.text && (
-          <div
-            className={`alert alert-${message.type} alert-dismissible fade show text-center`}
-            role="alert"
-          >
+          <div className={`alert alert-${message.type} text-center`}>
             {message.text}
-            <button
-              type="button"
-              className="btn-close"
-              aria-label="Close"
-              onClick={() => setMessage({ type: "", text: "" })}
-            ></button>
           </div>
         )}
 
-        <h2 className="mb-4 text-center fw-bold">Create Your Account</h2>
+        <h3 className="text-center fw-bold mb-4">Create Account</h3>
 
-        <form onSubmit={handleRegistration}>
-          {/* First Name */}
+        <form onSubmit={handleSubmit}>
           <div style={inputGroupStyle}>
-            <label htmlFor="firstName" style={labelStyle}>
-              First Name
-            </label>
+            <label style={labelStyle}>First Name</label>
             <input
-              id="firstName"
               name="firstName"
-              type="text"
               className="form-control"
-              value={registration.firstName}
-              onChange={handleInputChange}
+              value={form.firstName}
+              onChange={handleChange}
               required
             />
           </div>
 
-          {/* Last Name */}
           <div style={inputGroupStyle}>
-            <label htmlFor="lastName" style={labelStyle}>
-              Last Name
-            </label>
+            <label style={labelStyle}>Last Name</label>
             <input
-              id="lastName"
               name="lastName"
-              type="text"
               className="form-control"
-              value={registration.lastName}
-              onChange={handleInputChange}
+              value={form.lastName}
+              onChange={handleChange}
               required
             />
           </div>
 
-          {/* Email */}
           <div style={inputGroupStyle}>
-            <label htmlFor="email" style={labelStyle}>
-              Email
-            </label>
+            <label style={labelStyle}>Email</label>
             <input
-              id="email"
               name="email"
               type="email"
               className="form-control"
-              value={registration.email}
-              onChange={handleInputChange}
+              value={form.email}
+              onChange={handleChange}
               required
             />
           </div>
 
-          {/* Password */}
           <div style={inputGroupStyle}>
-            <label htmlFor="password" style={labelStyle}>
-              Password
-            </label>
+            <label style={labelStyle}>Password</label>
             <input
-              id="password"
               name="password"
               type="password"
               className="form-control"
-              value={registration.password}
-              onChange={handleInputChange}
+              value={form.password}
+              onChange={handleChange}
               required
             />
           </div>
 
-          {/* Submit */}
           <div className="text-center mt-4">
             <button
               type="submit"
-              className="btn btn-primary px-4"
-              disabled={isLoading}
+              style={primaryButtonStyle}
+              disabled={loading}
+              onMouseEnter={(e) => (e.target.style.backgroundColor = "#8E3F5F")}
+              onMouseLeave={(e) => (e.target.style.backgroundColor = "#A14C6E")}
             >
-              {isLoading ? "⏳ Registering..." : "Register"}
+              {loading ? "Registering..." : "Register"}
             </button>
 
             <div className="mt-3">
               Already have an account?{" "}
-              <Link to="/login" className="text-decoration-none fw-bold">
+              <Link
+                to="/login"
+                style={linkStyle}
+                onMouseEnter={(e) =>
+                  (e.target.style.textDecoration = "underline")
+                }
+                onMouseLeave={(e) => (e.target.style.textDecoration = "none")}
+              >
                 Login here
               </Link>
             </div>
