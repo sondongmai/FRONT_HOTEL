@@ -1,118 +1,127 @@
 import React, { useState, useContext } from "react";
-import { changePasswordApi } from "../utils/ApiFunctions"
+import { changePasswordApi } from "../utils/ApiFunctions";
 import { AuthContext } from "./AuthProvider";
 import { useNavigate } from "react-router-dom";
 
 const ChangePassword = () => {
-    const auth = useContext(AuthContext);
-    const navigate = useNavigate();
-    
-    // Lấy email từ localStorage hoặc AuthContext nếu đã lưu
-    const userEmail = auth.userEmail || localStorage.getItem("userId"); 
+  const auth = useContext(AuthContext);
+  const navigate = useNavigate();
 
-    const [passwordData, setPasswordData] = useState({
-        password: "",
-        newPassword: "",
-        confirmNewPassword: ""
-    });
-    const [message, setMessage] = useState("");
-    const [errorMessage, setErrorMessage] = useState("");
+  // Lấy email từ localStorage hoặc AuthContext nếu đã lưu
+  const userEmail = auth.userEmail || localStorage.getItem("userId");
 
-    const handleInputChange = (e) => {
-        setErrorMessage("");
-        setMessage("");
-        setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
-    };
+  const [passwordData, setPasswordData] = useState({
+    password: "",
+    newPassword: "",
+    confirmNewPassword: "",
+  });
+  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+  const handleInputChange = (e) => {
+    setErrorMessage("");
+    setMessage("");
+    setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
+  };
 
-        if (passwordData.newPassword !== passwordData.confirmNewPassword) {
-            setErrorMessage("Mật khẩu mới và xác nhận mật khẩu không khớp.");
-            return;
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        if (!userEmail) {
-            setErrorMessage("Không tìm thấy thông tin email. Vui lòng đăng nhập lại.");
-            return;
-        }
+    if (passwordData.newPassword !== passwordData.confirmNewPassword) {
+      setErrorMessage("Mật khẩu mới và xác nhận mật khẩu không khớp.");
+      return;
+    }
 
-        try {
-            // Gọi API đổi mật khẩu
-            const result = await changePasswordApi(
-                userEmail, 
-                passwordData.password, 
-                passwordData.newPassword
-            );
-            
-            setMessage(result || "Đổi mật khẩu thành công!");
-            setErrorMessage("");
-            
-            // Có thể buộc người dùng đăng xuất sau khi đổi mật khẩu để xác thực lại
-            setTimeout(() => {
-                auth.handleLogout();
-                navigate("/login", { state: { message: "Mật khẩu đã được đổi. Vui lòng đăng nhập lại." } });
-            }, 3000);
+    if (!userEmail) {
+      setErrorMessage(
+        "Không tìm thấy thông tin email. Vui lòng đăng nhập lại."
+      );
+      return;
+    }
 
-        } catch (error) {
-            setErrorMessage(error.message);
-        }
-    };
+    try {
+      // Gọi API đổi mật khẩu
+      const result = await changePasswordApi(
+        userEmail,
+        passwordData.password,
+        passwordData.newPassword
+      );
 
-    return (
-        <section className="container col-6 mt-5 mb-5">
-            <h2 className="text-center">Change Password</h2>
-            <form onSubmit={handleSubmit} className="card p-4 shadow">
-                {errorMessage && <p className="alert alert-danger">{errorMessage}</p>}
-                {message && <p className="alert alert-success">{message}</p>}
+      setMessage(result || "Đổi mật khẩu thành công!");
+      setErrorMessage("");
 
-                <div className="mb-3">
-                    <label htmlFor="password" className="form-label">Current password</label>
-                    <input
-                        type="password"
-                        className="form-control"
-                        id="password"
-                        name="password"
-                        value={passwordData.password}
-                        onChange={handleInputChange}
-                        required
-                    />
-                </div>
-                
-                <div className="mb-3">
-                    <label htmlFor="newPassword" className="form-label">New password</label>
-                    <input
-                        type="password"
-                        className="form-control"
-                        id="newPassword"
-                        name="newPassword"
-                        value={passwordData.newPassword}
-                        onChange={handleInputChange}
-                        required
-                    />
-                </div>
-                
-                <div className="mb-3">
-                    <label htmlFor="confirmNewPassword" className="form-label">Confirm new password</label>
-                    <input
-                        type="password"
-                        className="form-control"
-                        id="confirmNewPassword"
-                        name="confirmNewPassword"
-                        value={passwordData.confirmNewPassword}
-                        onChange={handleInputChange}
-                        required
-                    />
-                </div>
+      // Có thể buộc người dùng đăng xuất sau khi đổi mật khẩu để xác thực lại
+      setTimeout(() => {
+        auth.handleLogout();
+        navigate("/login", {
+          state: { message: "Mật khẩu đã được đổi. Vui lòng đăng nhập lại." },
+        });
+      }, 3000);
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
+  };
 
-                <div className="d-grid gap-2">
-                    <button type="submit" className="btn btn-hotel">
-                        Cập nhật Mật Khẩu
-                    </button>
-                </div>
-            </form>
-        </section>
-    );
+  return (
+    <section className="container col-6 mt-5 mb-5">
+      <h2 className="text-center">Change Password</h2>
+      <form onSubmit={handleSubmit} className="card p-4 shadow">
+        {errorMessage && <p className="alert alert-danger">{errorMessage}</p>}
+        {message && <p className="alert alert-success">{message}</p>}
+
+        <div className="mb-3">
+          <label htmlFor="password" className="form-label">
+            Current password
+          </label>
+          <input
+            type="password"
+            className="form-control"
+            id="password"
+            name="password"
+            value={passwordData.password}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="newPassword" className="form-label">
+            New password
+          </label>
+          <input
+            type="password"
+            className="form-control"
+            id="newPassword"
+            name="newPassword"
+            value={passwordData.newPassword}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="confirmNewPassword" className="form-label">
+            Confirm new password
+          </label>
+          <input
+            type="password"
+            className="form-control"
+            id="confirmNewPassword"
+            name="confirmNewPassword"
+            value={passwordData.confirmNewPassword}
+            onChange={handleInputChange}
+            required
+          />
+        </div>
+
+        <div className="d-grid gap-2">
+          <button type="submit" className="btn btn-hotel">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </section>
+  );
 };
 
 export default ChangePassword;
